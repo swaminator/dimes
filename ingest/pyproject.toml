@@ -1,0 +1,8 @@
+[project]
+name = "dimes-ingest"
+version = "0.1.0"
+description = "Pulls per-game NBA stats from NBA.com into the Dimes database"
+requires-python = ">=3.11"
+dependencies = [
+    "nba_api>=1.10",
+]
