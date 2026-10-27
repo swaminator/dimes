@@ -64,9 +64,16 @@ These hold the rules most likely to have subtle bugs, so each gets thorough unit
 ```
 ── League & people ─────────────────────────────────────
 users            Supabase auth users
-leagues          id, name, season ('2026-27'), commissioner_id, timezone,
-                 settings jsonb (budget, roster size, pool tiers, …), invite_code
+leagues          id, name, season ('2026-27'), commissioner_id, timezone, invite_code,
+                 buy_in (whole dollars, $20–$500 = draft budget), payment_info  ✅ built
 teams            id, league_id, user_id, name
+
+── Dues (the app never holds money; RULEBOOK §8) ───────
+dues             cycle_id, team_id, amount (= league buy_in at cycle start),
+                 paid_at, marked_by (commissioner), PK (cycle_id, team_id)
+                 → a team can claim players only once its row has paid_at
+payouts          cycle_id, team_id, amount (70% champion / 30% runner-up),
+                 paid_at — the commissioner marks payouts done
 
 ── Calendar ────────────────────────────────────────────
 cycles           id, league_id, number (1–6), week1_start, status
@@ -196,11 +203,11 @@ The centerpiece and the hardest page to get right.
 | Phase | Goal | Done when |
 |---|---|---|
 | **0. Data spike** ✅ | Prove the ingest works | Done October 26, 2026: all 13 sources work per game from a home connection (section 4). Cloud runners not tested; NBA.com is known to block them |
-| **1. Foundations** | App skeleton | Next.js + Supabase + Drizzle + auth; create a league, invite 8 people, name teams |
+| **1. Foundations** ✅ | App skeleton | Done October 27, 2026: Next.js 16 + local Supabase + Drizzle; email sign-in (link or 6-digit code); create a league, invite link, join up to 8 teams, rename your team |
 | **2. Ingest** | Real data flowing | Nightly script running; this season backfilled; `player_games` populated |
 | **3. Scoring** | First visible game | Engine tested; the commissioner can set rosters by hand; the matchup page shows real head-to-heads in any category |
-| **4. The Ticker** | The draft | Pool generation, prices, orders, settlement, live board, scramble and auto-fill; a full simulated Sunday in dev |
-| **5. Cycle loop** | Full game | `advance()` runs the whole cycle: reveals, Swiss pairing, final, Bounty Week, Captain, swaps, stat-correction window, wallet ledger |
+| **4. The Ticker** | The draft | Pool generation, prices scaled to the buy-in, orders, settlement, live board, scramble and auto-fill; dues: the commissioner marks teams paid, and unpaid teams can't claim; a full simulated Sunday in dev |
+| **5. Cycle loop** | Full game | `advance()` runs the whole cycle: reveals, Swiss pairing, final, Bounty Week, Captain, swaps, stat-correction window, wallet ledger, pot payouts owed after the final |
 | **6. Polish** | Ready for friends | Email reminders, player cards, season standings, a dry run of one cycle on time-travel |
 
 Phases 3 and 4 don't need live data. They can run on saved fixtures, so they don't wait on phase 0's outcome.

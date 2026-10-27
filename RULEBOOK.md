@@ -15,7 +15,8 @@ All stats come from [NBA.com/stats](https://www.nba.com/stats).
 | **Ownership** | Exclusive: a player can be on only one team per cycle |
 | **Cycle length** | 4 weeks (Monday–Sunday) |
 | **Draft** | "The Ticker," a falling-price auction on the Sunday of week 4 |
-| **Budget** | $100 per draft |
+| **Buy-in** | Monthly, set by the commissioner. Paid to the commissioner directly; the app tracks who has paid (section 8) |
+| **Budget** | Your draft budget equals the buy-in |
 | **Weekly scoring** | One category per week, with 7 stats. Win more stats than your opponent |
 | **Season** | 6 cycles, from the start of the season through mid-April |
 
@@ -111,7 +112,7 @@ Rather than a fixed schedule, teams are paired by record, so the teams that reac
 
 The other 6 teams play one all-play competition in week 4's category:
 - For each stat, teams are ranked 1–6, with the best team getting 6 points and the worst 1.
-- The team with the most points wins the bounty: **+$15 in swap money** for the next cycle (see section 7).
+- The team with the most points wins the bounty: **swap money worth 15% of the buy-in** for the next cycle (see section 7). This is in-game money, not part of the pot.
 
 ---
 
@@ -147,7 +148,7 @@ Reminders go out Saturday evening and Sunday morning.
 
 ### Prices
 
-- Each player gets an **opening price** based on projected value. Top stars open around $75.
+- Each player gets an **opening price** based on projected value. Top stars open at around 75% of the budget ($75 with a $100 buy-in).
 - Every player's price falls from their opening price to $1 between 9am and 7pm. The drop follows a curve: expensive players lose dollars quickly, and cheap players lose them slowly.
 - Prices are always whole dollars.
 
@@ -180,7 +181,35 @@ There is no injured list. Swaps handle injuries and slumps.
 
 ---
 
-## 8. The season
+## 8. Buy-in and dues
+
+Each month (cycle) has a buy-in. It does two things: it goes into the league's pot, and it sets everyone's draft budget.
+
+### Paying
+
+- The commissioner sets the **buy-in** (a whole-dollar amount, $20–$500) and a **payment link** (Venmo, PayPal or similar) when creating the league.
+- Every team owes the buy-in once per cycle. **You pay the commissioner directly.** The app never handles money; it only tracks who has paid.
+- The commissioner marks each team as paid in the app.
+
+### Draft budget
+
+- **Your draft budget equals the buy-in.** A $20 buy-in means a $20 draft; a $100 buy-in means a $100 draft.
+- Draft dollars are in-game money. Spending less doesn't refund anything, and the buy-in goes into the pot either way.
+- Every other in-game amount scales with the budget: opening prices, swap prices and the Bounty prize. The minimum price is always $1.
+
+### Unpaid teams
+
+- A team that hasn't been marked paid when the Ticker starts **can't claim players**.
+- If it's still unpaid when rosters lock, its empty slots are filled at random at $1, like any other empty slot, so the league keeps 8 teams. It still owes the buy-in, and the commissioner can remove it.
+
+### The pot
+
+- **Pot** = buy-in × 8 teams, each cycle.
+- The **cycle champion gets 70%** and the **other finalist gets 30%**. The commissioner pays out; the app shows who is owed what.
+
+---
+
+## 9. The season
 
 - **6 cycles.** The first draft happens in the preseason.
 - **Season champion:** the team with the most cycle titles. Ties are broken by:
@@ -189,7 +218,7 @@ There is no injured list. Swaps handle injuries and slumps.
 
 ---
 
-## 9. Stat corrections and data
+## 10. Stat corrections and data
 
 - Stats are pulled from NBA.com every night.
 - The NBA sometimes corrects stats after the fact. **Corrections count until Tuesday 9am**, after which the previous week's results are final.
@@ -197,7 +226,7 @@ There is no injured list. Swaps handle injuries and slumps.
 
 ---
 
-## 10. Decisions to confirm
+## 11. Decisions to confirm
 
 These are defaults chosen during design that haven't been explicitly confirmed:
 
@@ -206,5 +235,8 @@ These are defaults chosen during design that haven't been explicitly confirmed:
 - [ ] Matchup tiebreaker is total points scored (section 4)
 - [ ] 150-minute minimum for rate stats (section 3)
 - [ ] Swap price is 50% of opening price (section 7)
-- [ ] Opening prices: top stars around $75 (section 6)
+- [ ] Opening prices: top stars around 75% of the budget (section 6)
+- [ ] Buy-in range $20–$500, whole dollars; below $20, whole-dollar prices get too coarse (section 8)
+- [ ] Pot split: 70% champion, 30% other finalist (section 8)
+- [ ] Unpaid teams are auto-filled rather than sitting out (section 8)
 - [ ] Format name: "Format 1" is a placeholder
