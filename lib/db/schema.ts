@@ -2,9 +2,13 @@ import { sql } from "drizzle-orm";
 import { authUsers } from "drizzle-orm/supabase";
 import {
   check,
+  date,
   index,
   integer,
+  jsonb,
   pgTable,
+  primaryKey,
+  real,
   text,
   timestamp,
   unique,
@@ -61,3 +65,60 @@ export const teams = pgTable(
     index().on(t.userId),
   ],
 ).enableRLS();
+
+// ── NBA data ─────────────────────────────────────────────────────────────
+// Written by the Python ingest (ingest/), read by the app. See PLAN.md §4.
+
+export const nbaPlayers = pgTable("nba_players", {
+  /** NBA.com person id. */
+  id: integer().primaryKey(),
+  name: text().notNull(),
+  teamId: integer(),
+  teamAbbr: text(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
+
+/**
+ * One row per player per game day (a player plays at most once a day).
+ * `stats` holds raw counts and makes/attempts keyed by our field names
+ * (ingest/src/dimes_ingest/sources.py); rate stats are computed at scoring time.
+ */
+export const playerGames = pgTable(
+  "player_games",
+  {
+    playerId: integer()
+      .notNull()
+      .references(() => nbaPlayers.id),
+    gameDate: date().notNull(),
+    teamAbbr: text().notNull(),
+    minutes: real().notNull(),
+    stats: jsonb().$type<Record<string, number | null>>().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.playerId, t.gameDate] }), index().on(t.gameDate)],
+).enableRLS();
+
+/** The latest raw NBA.com response per game day and source, for re-normalizing without refetching. */
+export const nbaRawResponses = pgTable(
+  "nba_raw_responses",
+  {
+    gameDate: date().notNull(),
+    source: text().notNull(),
+    payload: jsonb().notNull(),
+    rowCount: integer().notNull(),
+    fetchedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.gameDate, t.source] })],
+).enableRLS();
+
+/** Which game days have been ingested, so missed days can be caught up. */
+export const ingestDays = pgTable("ingest_days", {
+  gameDate: date().primaryKey(),
+  /** ok | partial (some tracking sources not published yet) | no_games | error */
+  status: text().notNull(),
+  playerCount: integer().notNull().default(0),
+  /** For partial days: sources still waiting to be published. */
+  missingSources: text().array().notNull().default(sql`'{}'::text[]`),
+  error: text(),
+  fetchedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();

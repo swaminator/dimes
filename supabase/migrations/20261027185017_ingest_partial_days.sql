@@ -1,0 +1,1 @@
+ALTER TABLE "ingest_days" ADD COLUMN "missing_sources" text[] DEFAULT '{}'::text[] NOT NULL;

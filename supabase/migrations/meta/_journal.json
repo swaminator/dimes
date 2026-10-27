@@ -15,6 +15,20 @@
       "when": 1793123214355,
       "tag": "20261027174654_league_buy_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793126816872,
+      "tag": "20261027184656_nba_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793127017411,
+      "tag": "20261027185017_ingest_partial_days",
+      "breakpoints": true
     }
   ]
 }

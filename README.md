@@ -25,6 +25,18 @@ Supabase Studio is at http://127.0.0.1:54323.
 
 ### Stats ingest
 
+Pulls per-game NBA stats from NBA.com into `player_games`. Run it from `ingest/`:
+
 ```bash
-cd ingest && uv run --python 3.12 spike.py --date 2026-10-24
+uv run ingest                    # catch up: yesterday, missed days, recent re-pulls
+uv run ingest --date 2026-10-24  # one specific day
+uv run pytest                    # tests, on saved real responses
 ```
+
+To run it automatically at 1am, 7am and 1pm (macOS):
+
+```bash
+scripts/schedule.sh install     # also: uninstall, status
+```
+
+Logs go to `~/Library/Logs/dimes-ingest.log`.

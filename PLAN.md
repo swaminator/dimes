@@ -82,13 +82,15 @@ weeks            id, cycle_id, number (1–4), starts_at, ends_at,
                  category_key, revealed_at, finalized_at
                  (category_key is never sent to clients before revealed_at)
 
-── NBA data ────────────────────────────────────────────
-nba_players      id (NBA person id), name, team, position, headshot_url, active
-player_games     player_id, game_date, nba_team, minutes,
-                 raw jsonb   ← counting stats + makes/attempts, keyed by our field names
+── NBA data (✅ built in Phase 2) ──────────────────────
+nba_players      id (NBA person id), name, team_id, team_abbr
+player_games     player_id, game_date, team_abbr, minutes,
+                 stats jsonb ← counts + makes/attempts keyed by our field names
+                 (ingest/src/dimes_ingest/sources.py); null = not published yet
                  PK (player_id, game_date)  — a player plays at most once a day
-ingest_runs      date, endpoint, status, fetched_at, row_count, payload jsonb
-                 (raw responses kept so we can re-normalize without refetching)
+nba_raw_responses game_date, source, payload jsonb, row_count
+                 (latest raw response, so we can re-normalize without refetching)
+ingest_days      game_date, status (ok | partial | no_games | error), missing_sources
 
 ── Draft ───────────────────────────────────────────────
 pool_players     cycle_id, player_id, tier, projected_value, opening_price,
@@ -156,17 +158,23 @@ Computed from raw fields: TS%, AST/TO, turnover ratio, FT%, both eFG%s, every Pe
 - **One-day queries are per game:** every row has `GP = 1`.
 - **Restricted-area FG** comes from the "Restricted Area" zone in the by-zone shot locations, which have two header rows.
 - **Missing rows mean zeros.** Hustle, rebounding and rim defense return fewer players than the box score (159, 154 and 141 of 170). The gaps are spread across teams, not one game, and fit NBA.com dropping all-zero rows (for example, every player missing from rebounding had 0 rebounds). The ingest treats a missing row as zeros for that source.
-- Not yet checked: how soon after a game tracking data appears, and how often it's revised. The 10am re-pull and the Tuesday correction window are meant to cover this; we'll measure it during Phase 2.
+- **Tracking data is published late** (found in Phase 2). At noon Pacific on October 27, five tracking sources (passing, touches, drives, rebounding, speed and distance) still had no rows for October 26, while the box score and the other sources did. The ingest treats an empty source on a day with games as "not published yet": those stats are stored as unknown (null), never 0, and the day is marked partial until it's complete.
 
-### Running it
+### Running it (built in Phase 2)
 
-- **The ingest is a separate Python project** in `ingest/`, managed with `uv`. It's a CLI (`uv run ingest --date …`) that writes straight to Supabase's Postgres. The Next.js app never calls NBA.com. It only reads our tables.
-- **NBA.com blocks most cloud IPs** (Vercel, AWS and often GitHub Actions), so version 1 runs the ingest **on a home machine on a schedule** (launchd on a Mac), which works from a residential connection.
-- **Schedule:** 4am ET pulls yesterday, and 10am ET re-pulls it because tracking data is sometimes late. Through the stat-correction deadline (Tuesday 9am), it also re-pulls every day of the previous week.
-- **Rate:** about 1 request per second with retries and backoff, so about 14 calls a night.
-- **Backfill:** `uv run ingest --from 2026-10-20` loads this season so far. Last season can be loaded the same way for draft #1 scouting and for testing.
-- Raw responses go into `ingest_runs` and are normalized into `player_games` in a separate step. If we fix a mapping bug, we re-normalize without refetching.
-- **Game schedule** (which days have games and how many games each team plays) comes from NBA.com's public schedule file. It's used for scouting ("plays 4 times in week 1") and for knowing which days to ingest.
+- **The ingest is a separate Python project** in `ingest/`, managed with `uv`, that writes straight to Postgres. The Next.js app never calls NBA.com; it only reads our tables.
+  - `uv run ingest`: the nightly run (below).
+  - `uv run ingest --date 2026-10-24`: one specific day.
+  - `uv run ingest --renormalize --date …`: rebuild a day from its stored raw responses, after fixing a mapping bug.
+- **Rolling forward only, no backfill.** The first run pulls yesterday. After that, each run pulls:
+  - every day missed since the last one (if the Mac was off);
+  - the last 8 days again, to pick up stat corrections until the Tuesday cutoff;
+  - any day still marked partial.
+- Draft pricing doesn't need stored history: when a pool is generated, one NBA.com request returns each player's last-30-day totals.
+- **Tables:** `player_games` (one row per player per day, raw counts in `stats`), `nba_players`, `nba_raw_responses` (latest raw response per day and source), `ingest_days` (status per day: ok, partial with the missing sources, no_games, error).
+- **NBA.com blocks most cloud IPs** (Vercel, AWS and often GitHub Actions), so the ingest runs **on the Mac** as a launchd job: `ingest/scripts/schedule.sh install` runs it at 1am, 7am and 1pm local time (4am, 10am, 4pm Eastern). launchd runs a missed job when the Mac wakes.
+- **Rate:** 13 requests per day pulled, 1 per second with retries. A normal night is about 9 days × 13 = ~2 minutes.
+- **Game schedule** (how many games each team plays in a week, for scouting) is still to do; it comes with the draft in Phase 4.
 
 ---
 
@@ -204,7 +212,7 @@ The centerpiece and the hardest page to get right.
 |---|---|---|
 | **0. Data spike** ✅ | Prove the ingest works | Done October 26, 2026: all 13 sources work per game from a home connection (section 4). Cloud runners not tested; NBA.com is known to block them |
 | **1. Foundations** ✅ | App skeleton | Done October 27, 2026: Next.js 16 + local Supabase + Drizzle; email sign-in (link or 6-digit code); create a league, invite link, join up to 8 teams, rename your team |
-| **2. Ingest** | Real data flowing | Nightly script running; this season backfilled; `player_games` populated |
+| **2. Ingest** ✅ | Real data flowing | Done October 27, 2026: `uv run ingest` rolls forward nightly, catches up missed days, re-pulls for corrections and late tracking data; 16 tests on real responses; launchd schedule script |
 | **3. Scoring** | First visible game | Engine tested; the commissioner can set rosters by hand; the matchup page shows real head-to-heads in any category |
 | **4. The Ticker** | The draft | Pool generation, prices scaled to the buy-in, orders, settlement, live board, scramble and auto-fill; dues: the commissioner marks teams paid, and unpaid teams can't claim; a full simulated Sunday in dev |
 | **5. Cycle loop** | Full game | `advance()` runs the whole cycle: reveals, Swiss pairing, final, Bounty Week, Captain, swaps, stat-correction window, wallet ledger, pot payouts owed after the final |
