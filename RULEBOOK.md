@@ -30,9 +30,9 @@ All stats come from [NBA.com/stats](https://www.nba.com/stats).
 | **2** | Matchup 2 (opponent with the same record) |
 | **3** | Matchup 3 (opponent with the same record) |
 | **4** | **Final** (top 2 teams) and **Bounty Week** (the other 6 teams) |
-| **4: Thu–Sun** | Next cycle's pool is revealed and the Ticker runs on Sunday |
+| **4: Sunday** | Next cycle's draft: pool revealed at noon, the Ticker runs 1–2pm |
 
-New rosters lock Sunday 2pm, and the next cycle starts Monday.
+New rosters lock Sunday 6pm, and the next cycle starts Monday.
 
 **All-Star break:** the cycle pauses for the week of the All-Star break and resumes the following week.
 
@@ -42,7 +42,7 @@ New rosters lock Sunday 2pm, and the next cycle starts Monday.
 
 Each week is played in one **category**, a themed set of 7 **stats**.
 
-- When the pool is revealed on Thursday, so are **the 4 categories** for the next cycle, drawn at random from the 8 below with no repeats.
+- When the pool is revealed on draft day, so are **the 4 categories** for the next cycle, drawn at random from the 8 below with no repeats.
 - **Which category is played in which week stays secret.** Each week's category is revealed Sunday at 11pm, right before that week starts.
 
 ↓ means lower is better.
@@ -138,11 +138,11 @@ Draft day is the **Sunday of week 4**. Every player starts at a high price, and 
 
 | When | What |
 |---|---|
-| **Thursday 9pm** | Pool and the cycle's 4 categories revealed. Scouting opens. **Claim orders can be placed** |
-| **Sunday 9am** | The Ticker starts: every price drops once a minute |
-| **Sunday 10am** | Every unclaimed player reaches $1 |
-| **Sunday 10am–2pm** | Scramble: unclaimed players are $1 each, first come, first served |
-| **Sunday 2pm** | Empty roster slots are filled at random from unclaimed players at $1. Rosters lock |
+| **Sunday noon** | Pool and the cycle's 4 categories revealed. Scouting opens. **Claim orders can be placed** |
+| **Sunday 1pm** | The Ticker starts: every price drops once a minute |
+| **Sunday 2pm** | Every unclaimed player reaches $1 |
+| **Sunday 2–6pm** | Scramble: unclaimed players are $1 each, first come, first served |
+| **Sunday 6pm** | Empty roster slots are filled at random from unclaimed players at $1. Rosters lock |
 
 Reminders go out Saturday evening and Sunday morning.
 
@@ -151,7 +151,7 @@ Reminders go out Saturday evening and Sunday morning.
 ### Prices
 
 - Each player gets an **opening price** based on projected value. Top stars open at around 75% of the budget ($75 with a $100 buy-in).
-- Every player's price falls from their opening price to $1 over the Ticker (9am to 10am on the default schedule). The drop follows a curve: expensive players lose dollars quickly, and cheap players lose them slowly.
+- Every player's price falls from their opening price to $1 over the Ticker (1pm to 2pm on the default schedule). The drop follows a curve: expensive players lose dollars quickly, and cheap players lose them slowly.
 - Prices are always whole dollars.
 
 ### Claiming players

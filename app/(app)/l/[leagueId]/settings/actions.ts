@@ -24,7 +24,7 @@ export async function renameTeamAction(
   const result = await renameTeam({ userId: user.id, leagueId, name: name.data });
   if (result.error) return { error: "Another team in this league already has that name." };
 
-  revalidatePath(`/l/${leagueId}`);
+  revalidatePath(`/l/${leagueId}`, "layout");
   return { saved: true };
 }
 

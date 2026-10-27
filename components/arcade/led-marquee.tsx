@@ -7,7 +7,7 @@ const ITEMS = [
   { text: "THIS WEEK: HUSTLE" },
   { text: "SGA $51", falling: true },
   { text: "STEAL! CARUSO $3" },
-  { text: "DRAFT SUNDAY 9AM" },
+  { text: "DRAFT SUNDAY 1PM" },
   { text: "BRUNSON $22", falling: true },
   { text: "FINAL: DOGPATCH DIMES 5–2 BERNAL BUCKETS" },
   { text: "EDWARDS $39", falling: true },

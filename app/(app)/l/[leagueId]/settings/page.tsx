@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { z } from "zod";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireUser } from "@/lib/auth";
+import { getLeagueForMember, LEAGUE_SIZE } from "@/lib/leagues";
+import { BuyInCard } from "./buy-in-card";
+import { CopyInvite } from "./copy-invite";
+import { DeleteLeagueForm } from "./delete-league-form";
+import { RenameTeamForm } from "./rename-team-form";
+
+export const metadata: Metadata = { title: "League settings" };
+
+export default function LeagueSettingsPage(props: PageProps<"/l/[leagueId]/settings">) {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Settings params={props.params} />
+    </Suspense>
+  );
+}
+
+async function Settings({ params }: Pick<PageProps<"/l/[leagueId]/settings">, "params">) {
+  const { leagueId } = await params;
+  const user = await requireUser(`/l/${leagueId}/settings`);
+  if (!z.uuid().safeParse(leagueId).success) notFound();
+  const league = await getLeagueForMember(leagueId, user.id);
+  if (!league) notFound();
+
+  const myTeam = league.teams.find((t) => t.userId === user.id)!;
+  const commissioner = league.teams.find((t) => t.userId === league.commissionerId);
+  const openSpots = LEAGUE_SIZE - league.teams.length;
+
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const inviteUrl = `${origin}/join/${league.inviteCode}`;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <BuyInCard
+        buyIn={league.buyIn}
+        leagueSize={LEAGUE_SIZE}
+        paymentInfo={league.paymentInfo}
+        commissionerName={commissioner?.managerName ?? "the commissioner"}
+      />
+
+      {openSpots > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              {openSpots} {openSpots === 1 ? "spot" : "spots"} open
+            </CardTitle>
+            <CardDescription>
+              Send this link to friends. Anyone with it can join until the league has{" "}
+              {LEAGUE_SIZE} teams.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CopyInvite url={inviteUrl} />
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            Teams ({league.teams.length}/{LEAGUE_SIZE})
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ol className="flex flex-col divide-y">
+            {league.teams.map((team, i) => (
+              <li key={team.id} className="flex items-center gap-3 py-2">
+                <span className="w-5 text-sm text-muted-foreground tabular-nums">{i + 1}</span>
+                <span className="font-medium">{team.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  {team.managerName}
+                  {team.userId === user.id && " (you)"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Your team</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <RenameTeamForm leagueId={league.id} currentName={myTeam.name} />
+        </CardContent>
+      </Card>
+
+      {league.commissionerId === user.id && (
+        <Card className="ring-destructive/50 shadow-[6px_6px_0_var(--color-ink)]">
+          <CardHeader>
+            <CardTitle className="text-destructive">Delete league</CardTitle>
+            <CardDescription>
+              Removes the league and all {league.teams.length}{" "}
+              {league.teams.length === 1 ? "team" : "teams"} for everyone. This can&apos;t be undone.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DeleteLeagueForm
+              leagueId={league.id}
+              leagueName={league.name}
+              teamCount={league.teams.length}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

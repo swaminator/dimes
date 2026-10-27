@@ -2,6 +2,9 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { DownArrow } from "@/components/arcade/down-arrow";
+import { DraftTimeline, type ScheduleIso } from "@/components/draft-timeline";
+import { GradeBar } from "@/components/grade-bar";
+import { LocalTime } from "@/components/local-time";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DraftView, ScheduleKind } from "@/lib/draft";
@@ -54,7 +57,7 @@ export function DraftBoard({ leagueId, view, isCommissioner }: { leagueId: strin
       )}
       {phase !== "locked" && <EnteredTeams teams={view.teams} myTeamId={view.myTeamId} />}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn("flex flex-wrap items-center gap-2", view.cycle.categories.length === 0 && "hidden")}>
         <span className="font-pixel text-[0.5625rem] text-muted-foreground">THIS MONTH&apos;S CATEGORIES</span>
         {view.cycle.categories.map((c) => (
           <span key={c} className="rounded-md bg-neon-pink/15 px-2 py-1 font-display text-sm text-neon-pink ring-1 ring-neon-pink/40">
@@ -72,7 +75,9 @@ export function DraftBoard({ leagueId, view, isCommissioner }: { leagueId: strin
         </p>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+      {phase === "upcoming" && <ComingSoon schedule={view.cycle.schedule} isCommissioner={isCommissioner} />}
+
+      <div className={cn("grid items-start gap-6 lg:grid-cols-[1fr_20rem]", phase === "upcoming" && "hidden")}>
         <Board
           view={view}
           phase={phase}
@@ -143,6 +148,28 @@ export function DraftBoard({ leagueId, view, isCommissioner }: { leagueId: strin
   );
 }
 
+/** Before the pool opens: what happens when, and what to do in the meantime. */
+function ComingSoon({ schedule, isCommissioner }: { schedule: ScheduleIso; isCommissioner: boolean }) {
+  return (
+    <section aria-label="Draft schedule" className="arcade-panel flex flex-col gap-5 p-5">
+      <div>
+        <h2 className="font-display text-xl text-fire-yellow">
+          The pool opens <LocalTime iso={schedule.revealAt} />
+        </h2>
+        <p className="mt-1 text-pretty text-muted-foreground">
+          Nothing to do yet. Here&apos;s how draft day will go:
+        </p>
+      </div>
+      <DraftTimeline schedule={schedule} />
+      {isCommissioner && (
+        <p className="text-sm text-pretty text-muted-foreground">
+          Want to draft sooner? Use <span className="text-white">Change schedule</span> above to open the pool now.
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** Who has entered the Ticker (opened the draft), and who's on the page right now. */
 function EnteredTeams({ teams, myTeamId }: { teams: View["teams"]; myTeamId: string | null }) {
   const entered = teams.filter((t) => t.enteredAt).length;
@@ -197,7 +224,7 @@ function PhaseBanner({ phase, schedule, now, cycleNumber, kind }: {
 }) {
   const at = (d: Date) => d.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
   const content: Record<Phase, { label: string; detail: string; to: Date | null }> = {
-    upcoming: { label: "COMING SOON", detail: `Pool revealed ${at(schedule.revealAt)}`, to: schedule.revealAt },
+    upcoming: { label: "COMING SOON", detail: `The pool opens ${at(schedule.revealAt)}`, to: schedule.revealAt },
     scouting: { label: "SCOUTING", detail: `Set claim orders now. Prices start falling ${at(schedule.tickerStartAt)}`, to: schedule.tickerStartAt },
     ticker: { label: "TICKER LIVE", detail: "Prices are falling. Orders fill automatically.", to: schedule.tickerEndAt },
     scramble: { label: "SCRAMBLE", detail: "Everyone left is $1. First come, first served.", to: schedule.lockAt },
@@ -398,7 +425,7 @@ function PlayerRow({
           </p>
           <div className="grid grid-cols-4 gap-2">
             {categories.map((c) => (
-              <Grade key={c} label={CATEGORY_BY_KEY[c].name} value={grades[c]} />
+              <GradeBar key={c} label={CATEGORY_BY_KEY[c].name} value={grades[c]} />
             ))}
           </div>
         </button>
@@ -471,21 +498,6 @@ function PlayerRow({
 
       {expanded && <ScoutingDetails player={player} categories={categories} />}
     </li>
-  );
-}
-
-function Grade({ label, value }: { label: string; value: number }) {
-  const color = value >= 80 ? "bg-fire-yellow" : value >= 60 ? "bg-fire-orange" : value >= 40 ? "bg-neon-cyan" : "bg-white/30";
-  return (
-    <div className="min-w-0">
-      <div className="flex items-baseline justify-between gap-1">
-        <span className="truncate text-[0.6875rem] text-muted-foreground">{label}</span>
-        <span className="font-display text-xs text-white tabular-nums">{value}</span>
-      </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-        <div className={cn("h-full w-(--grade) rounded-full", color)} style={{ "--grade": `${value}%` } as React.CSSProperties} />
-      </div>
-    </div>
   );
 }
 

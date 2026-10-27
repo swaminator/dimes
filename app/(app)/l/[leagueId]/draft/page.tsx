@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -30,14 +29,6 @@ async function Draft({ params }: Pick<PageProps<"/l/[leagueId]/draft">, "params"
 
   return (
     <div data-wide className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-2">
-        <Link href={`/l/${leagueId}`} className="text-sm text-neon-cyan hover:text-white">
-          ← {league.name}
-        </Link>
-        <h1>
-          <span className="arcade-italic text-chrome text-3xl sm:text-4xl">The Ticker</span>
-        </h1>
-      </div>
       {isCommissioner && (!view || view.phase === "locked") && (
         <StartDraft leagueId={leagueId} teamCount={league.teams.length} buyIn={league.buyIn} next={view != null} />
       )}

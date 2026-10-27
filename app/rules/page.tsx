@@ -164,10 +164,10 @@ export default function RulesPage() {
         <Section id="timeline" title="Draft day">
           <ol role="list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["THU 9PM", "Pool revealed", "Scouting opens. Study the grades and set claim orders. Nothing fills yet."],
-              ["SUN 9AM", "The Ticker", "For one hour, prices fall. Orders fill automatically, and Buy now opens."],
-              ["SUN 10AM", "The scramble", "Every player left costs $1. First come, first served."],
-              ["SUN 2PM", "Lock", "Empty slots are filled at random at $1, and rosters lock."],
+              ["SUN NOON", "Pool revealed", "Scouting opens. Study the grades and set claim orders. Nothing fills yet."],
+              ["SUN 1PM", "The Ticker", "For one hour, prices fall. Orders fill automatically, and Buy now opens."],
+              ["SUN 2PM", "The scramble", "Every player left costs $1. First come, first served."],
+              ["SUN 6PM", "Lock", "Empty slots are filled at random at $1, and rosters lock."],
             ].map(([when, title, body]) => (
               <li key={title} className="arcade-panel flex flex-col gap-1 p-4">
                 <p className="text-led text-[0.625rem]">{when}</p>

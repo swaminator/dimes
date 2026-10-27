@@ -5,17 +5,19 @@ const NOW = new Date("2026-10-27T18:00:00Z"); // Tuesday 2pm ET
 const in_ = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
 describe("presetSchedule", () => {
-  it("official: reveals Thursday 9pm, a 60-minute Ticker Sunday 9–10am, locking at 2pm (Eastern)", () => {
+  it("official: all on Sunday: noon reveal, a 60-minute Ticker 1–2pm, a 6pm lock (Eastern)", () => {
     const s = presetSchedule("official", NOW, "America/New_York");
-    expect(s.revealAt.toISOString()).toBe("2026-10-30T01:00:00.000Z"); // Thu 10/29 9pm EDT
-    expect(s.tickerStartAt.toISOString()).toBe("2026-11-01T14:00:00.000Z"); // Sun 11/1 9am EST
-    expect(s.tickerEndAt.toISOString()).toBe("2026-11-01T15:00:00.000Z"); // 10am EST
-    expect(s.lockAt.toISOString()).toBe("2026-11-01T19:00:00.000Z"); // 2pm EST
+    expect(s.revealAt.toISOString()).toBe("2026-11-01T17:00:00.000Z"); // Sun 11/1 noon EST
+    expect(s.tickerStartAt.toISOString()).toBe("2026-11-01T18:00:00.000Z"); // 1pm
+    expect(s.tickerEndAt.toISOString()).toBe("2026-11-01T19:00:00.000Z"); // 2pm
+    expect(s.lockAt.toISOString()).toBe("2026-11-01T23:00:00.000Z"); // 6pm
   });
 
-  it("official: skips to next week once this week's reveal has passed", () => {
-    const friday = new Date("2026-10-30T15:00:00Z");
-    expect(presetSchedule("official", friday, "America/New_York").tickerStartAt.toISOString()).toBe("2026-11-08T14:00:00.000Z");
+  it("official: uses today when it's Sunday morning, next week once the noon reveal has passed", () => {
+    const sundayMorning = new Date("2026-11-01T15:00:00Z"); // 10am EST
+    expect(presetSchedule("official", sundayMorning, "America/New_York").tickerStartAt.toISOString()).toBe("2026-11-01T18:00:00.000Z");
+    const sundayAfternoon = new Date("2026-11-01T18:30:00Z"); // 1:30pm EST
+    expect(presetSchedule("official", sundayAfternoon, "America/New_York").tickerStartAt.toISOString()).toBe("2026-11-08T18:00:00.000Z");
   });
 
   it("demo: reveal now, 10-minute Ticker in 2 minutes, 3-minute scramble", () => {

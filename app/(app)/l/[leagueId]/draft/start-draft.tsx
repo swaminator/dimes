@@ -12,7 +12,7 @@ const OPTIONS: { kind: ScheduleKind; title: string; body: string }[] = [
   {
     kind: "official",
     title: "Official",
-    body: "Pool revealed Thursday 9pm. Prices fall Sunday 9–10am, a $1 scramble until 2pm, then rosters lock.",
+    body: "Sunday: the pool opens at noon, prices fall 1–2pm, a $1 scramble until 6pm, then rosters lock.",
   },
   {
     kind: "demo",

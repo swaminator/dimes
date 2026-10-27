@@ -454,7 +454,7 @@ export async function getDraftView(leagueId: string, userId: string, now = new D
     };
   });
 
-  // Hide the pool before the reveal (RULEBOOK §6: revealed Thursday 9pm).
+  // Hide the pool before the reveal (RULEBOOK §6: Sunday noon by default).
   const visiblePool = phase === "upcoming" ? [] : pool;
 
   return {
@@ -462,7 +462,8 @@ export async function getDraftView(leagueId: string, userId: string, now = new D
       id: cycle.id,
       number: cycle.number,
       budget: cycle.budget,
-      categories: cycle.categories as CategoryKey[],
+      // Revealed with the pool (RULEBOOK §3), so not sent to browsers before then.
+      categories: (phase === "upcoming" ? [] : cycle.categories) as CategoryKey[],
       scheduleKind: cycle.scheduleKind as ScheduleKind,
       schedule: {
         revealAt: schedule.revealAt.toISOString(),
@@ -498,4 +499,54 @@ export async function openDraft(leagueId: string) {
     where: and(eq(cycles.leagueId, leagueId), isNull(cycles.lockedAt)),
     columns: { id: true, number: true, revealAt: true, tickerStartAt: true, lockAt: true },
   });
+}
+
+export type MyTeamView = Awaited<ReturnType<typeof getMyTeam>>;
+
+/**
+ * The user's roster from the league's latest draft (settled up to now), plus that
+ * draft's schedule. `cycle` is null if the league hasn't had a draft yet.
+ */
+export async function getMyTeam(leagueId: string, teamId: string, now = new Date()) {
+  const latest = await db.query.cycles.findFirst({
+    where: eq(cycles.leagueId, leagueId),
+    orderBy: desc(cycles.number),
+  });
+  if (!latest) return { cycle: null, roster: [], spent: 0 };
+  const cycle = await settleCycle(latest.id, now);
+  const schedule = scheduleOf(cycle);
+  const phase = phaseAt(now, schedule);
+
+  const roster = await db
+    .select({
+      playerId: poolPlayers.playerId,
+      name: nbaPlayers.name,
+      nbaTeam: nbaPlayers.teamAbbr,
+      tier: poolPlayers.tier,
+      pricePaid: poolPlayers.pricePaid,
+      claimMethod: poolPlayers.claimMethod,
+      scouting: poolPlayers.scouting,
+    })
+    .from(poolPlayers)
+    .innerJoin(nbaPlayers, eq(nbaPlayers.id, poolPlayers.playerId))
+    .where(and(eq(poolPlayers.cycleId, cycle.id), eq(poolPlayers.claimedByTeam, teamId)))
+    .orderBy(desc(poolPlayers.pricePaid), asc(nbaPlayers.name));
+
+  return {
+    cycle: {
+      number: cycle.number,
+      budget: cycle.budget,
+      // Revealed with the pool (RULEBOOK §3).
+      categories: (phase === "upcoming" ? [] : cycle.categories) as CategoryKey[],
+      phase,
+      schedule: {
+        revealAt: schedule.revealAt.toISOString(),
+        tickerStartAt: schedule.tickerStartAt.toISOString(),
+        tickerEndAt: schedule.tickerEndAt.toISOString(),
+        lockAt: schedule.lockAt.toISOString(),
+      },
+    },
+    roster,
+    spent: roster.reduce((sum, p) => sum + (p.pricePaid ?? 0), 0),
+  };
 }

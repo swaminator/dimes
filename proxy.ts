@@ -33,7 +33,15 @@ export async function proxy(request: NextRequest) {
 
   // Don't run code between createServerClient and getClaims: it can cause
   // users to be signed out at random.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // Signed-in users skip the landing page and go to their leagues.
+  if (data?.claims && request.nextUrl.pathname === "/") {
+    const redirect = NextResponse.redirect(new URL("/leagues", request.url));
+    // Keep any refreshed session cookies.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
 
   return response;
 }

@@ -17,9 +17,9 @@ const ORDER_TICK = Array.from({ length: TICKS + 1 }, (_, k) => k).find((k) => pr
 
 const M = { top: 16, right: 16, bottom: 32, left: 40 };
 
-/** 9am + 1 minute per tick (the default 60-minute Ticker). */
+/** 1pm + 1 minute per tick (the default 60-minute Ticker). */
 function timeOf(tick: number) {
-  const minutes = 9 * 60 + tick;
+  const minutes = 13 * 60 + tick;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
@@ -81,7 +81,7 @@ export function PriceCurve() {
           height={H}
           className="block max-w-full touch-pan-y select-none"
           role="img"
-          aria-label="Prices fall from the opening price to $1 between 9am and 10am. Expensive players lose dollars fastest."
+          aria-label="Prices fall from the opening price to $1 between 1pm and 2pm. Expensive players lose dollars fastest."
           onPointerMove={onPointer}
           onPointerDown={onPointer}
         >
