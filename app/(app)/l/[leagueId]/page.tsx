@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { getLeagueForMember, LEAGUE_SIZE } from "@/lib/leagues";
 import { BuyInCard } from "./buy-in-card";
 import { CopyInvite } from "./copy-invite";
+import { DeleteLeagueForm } from "./delete-league-form";
 import { RenameTeamForm } from "./rename-team-form";
 
 export const metadata: Metadata = { title: "League" };
@@ -98,6 +99,25 @@ async function League({ params }: Pick<PageProps<"/l/[leagueId]">, "params">) {
           <RenameTeamForm leagueId={league.id} currentName={myTeam.name} />
         </CardContent>
       </Card>
+
+      {league.commissionerId === user.id && (
+        <Card className="ring-destructive/50 shadow-[6px_6px_0_var(--color-ink)]">
+          <CardHeader>
+            <CardTitle className="text-destructive">Delete league</CardTitle>
+            <CardDescription>
+              Removes the league and all {league.teams.length}{" "}
+              {league.teams.length === 1 ? "team" : "teams"} for everyone. This can&apos;t be undone.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DeleteLeagueForm
+              leagueId={league.id}
+              leagueName={league.name}
+              teamCount={league.teams.length}
+            />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

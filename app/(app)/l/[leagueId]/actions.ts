@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { renameTeam } from "@/lib/leagues";
+import { deleteLeague, renameTeam } from "@/lib/leagues";
 import { nameSchema } from "@/lib/validation";
 
 export type RenameState = { error?: string; saved?: boolean };
@@ -25,4 +26,26 @@ export async function renameTeamAction(
 
   revalidatePath(`/l/${leagueId}`);
   return { saved: true };
+}
+
+export type DeleteLeagueState = { error?: string };
+
+export async function deleteLeagueAction(
+  leagueId: string,
+  _prev: DeleteLeagueState,
+  formData: FormData,
+): Promise<DeleteLeagueState> {
+  const user = await requireUser(`/l/${leagueId}`);
+  if (!z.uuid().safeParse(leagueId).success) return { error: "League not found." };
+
+  // Checks commissioner and exact name in the same query, so a non-commissioner can't delete.
+  const deleted = await deleteLeague({
+    userId: user.id,
+    leagueId,
+    confirmName: String(formData.get("confirmName") ?? ""),
+  });
+  if (!deleted) return { error: "Type the league name exactly to delete it." };
+
+  revalidatePath("/leagues");
+  redirect("/leagues");
 }

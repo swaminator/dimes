@@ -159,6 +159,24 @@ export async function joinLeague(input: {
   }
 }
 
+/**
+ * Delete a league and everything in it (teams cascade). Only the commissioner can,
+ * and only by confirming the league's exact name. Returns false if nothing was deleted.
+ */
+export async function deleteLeague(input: { userId: string; leagueId: string; confirmName: string }) {
+  const deleted = await db
+    .delete(leagues)
+    .where(
+      and(
+        eq(leagues.id, input.leagueId),
+        eq(leagues.commissionerId, input.userId),
+        eq(leagues.name, input.confirmName),
+      ),
+    )
+    .returning({ id: leagues.id });
+  return deleted.length > 0;
+}
+
 export async function renameTeam(input: { userId: string; leagueId: string; name: string }) {
   try {
     await db

@@ -213,7 +213,7 @@ The centerpiece and the hardest page to get right.
 | **0. Data spike** ✅ | Prove the ingest works | Done October 26, 2026: all 13 sources work per game from a home connection (section 4). Cloud runners not tested; NBA.com is known to block them |
 | **1. Foundations** ✅ | App skeleton | Done October 27, 2026: Next.js 16 + local Supabase + Drizzle; email sign-in (link or 6-digit code); create a league, invite link, join up to 8 teams, rename your team |
 | **2. Ingest** ✅ | Real data flowing | Done October 27, 2026: `uv run ingest` rolls forward nightly, catches up missed days, re-pulls for corrections and late tracking data; 16 tests on real responses; launchd schedule script |
-| **3. Scoring** | First visible game | Engine tested; the commissioner can set rosters by hand; the matchup page shows real head-to-heads in any category |
+| **3. Scoring** ✅ | First visible game | Done October 27, 2026: `lib/engine/` (8 categories, 3-game cap, Captain ×2, team-level rates, 150-minute minimum, forfeits, tiebreakers, pending tracking data), 20 Vitest tests; `/scrimmage` plays any two lineups on real stats. Real rosters arrive with the draft in Phase 4, so there's no hand-set roster table |
 | **4. The Ticker** | The draft | Pool generation, prices scaled to the buy-in, orders, settlement, live board, scramble and auto-fill; dues: the commissioner marks teams paid, and unpaid teams can't claim; a full simulated Sunday in dev |
 | **5. Cycle loop** | Full game | `advance()` runs the whole cycle: reveals, Swiss pairing, final, Bounty Week, Captain, swaps, stat-correction window, wallet ledger, pot payouts owed after the final |
 | **6. Polish** | Ready for friends | Email reminders, player cards, season standings, a dry run of one cycle on time-travel |

@@ -31,6 +31,9 @@ async function UserNav() {
   }
   return (
     <div className="flex items-center gap-3 text-sm">
+      <Link href="/scrimmage" className="font-pixel text-[0.625rem] text-fire-yellow hover:text-white max-sm:hidden">
+        SCRIMMAGE
+      </Link>
       <Link href="/leagues" className="font-pixel text-[0.625rem] text-neon-cyan hover:text-white">
         {(user.displayName ?? user.email).toUpperCase()}
       </Link>

@@ -17,6 +17,12 @@ npm run dev             # http://localhost:3000
 Sign-in emails go to the local mail viewer at http://127.0.0.1:54324 (Mailpit).
 Supabase Studio is at http://127.0.0.1:54323.
 
+### Tests
+
+```bash
+npm test                # scoring engine (Vitest)
+```
+
 ### Database changes
 
 1. Edit `lib/db/schema.ts`.
