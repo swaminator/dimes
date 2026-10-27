@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
+import { openDraft } from "@/lib/draft";
 import { getLeagueForMember, LEAGUE_SIZE } from "@/lib/leagues";
 import { BuyInCard } from "./buy-in-card";
 import { CopyInvite } from "./copy-invite";
@@ -28,6 +30,7 @@ async function League({ params }: Pick<PageProps<"/l/[leagueId]">, "params">) {
   const league = await getLeagueForMember(leagueId, user.id);
   if (!league) notFound();
 
+  const draft = await openDraft(league.id);
   const myTeam = league.teams.find((t) => t.userId === user.id)!;
   const commissioner = league.teams.find((t) => t.userId === league.commissionerId);
   const openSpots = LEAGUE_SIZE - league.teams.length;
@@ -41,9 +44,29 @@ async function League({ params }: Pick<PageProps<"/l/[leagueId]">, "params">) {
       <div>
         <h1 className="arcade-italic text-chrome text-3xl sm:text-4xl">{league.name}</h1>
         <p className="text-muted-foreground">
-          {league.season} season · Commissioner: {commissioner?.managerName ?? "—"}
+          {league.season} season · Commissioner: {commissioner?.managerName ?? "—"} ·{" "}
+          <Link href="/rules" className="text-neon-cyan hover:text-white">
+            Rules
+          </Link>
         </p>
       </div>
+
+      <Link
+        href={`/l/${league.id}/draft`}
+        className="arcade-panel flex items-center justify-between gap-4 p-5 hover:border-fire-orange"
+      >
+        <div>
+          <p className="font-display text-xl text-fire-yellow">The Ticker</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {draft
+              ? "This month's draft is open. Scout the pool and set your orders."
+              : league.commissionerId === user.id
+                ? "Start this month's draft when your league is ready."
+                : "The draft opens once the commissioner starts it."}
+          </p>
+        </div>
+        <span className="font-pixel text-[0.625rem] text-neon-cyan">{draft ? "ENTER →" : "OPEN →"}</span>
+      </Link>
 
       <BuyInCard
         buyIn={league.buyIn}

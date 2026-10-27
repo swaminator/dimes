@@ -26,6 +26,9 @@ export default function Home() {
         <div className="mt-10">
           <MonthTimeline />
         </div>
+        <Link href="/rules" className="mt-6 inline-block font-pixel text-[0.625rem] text-neon-cyan hover:text-white">
+          READ THE FULL RULES →
+        </Link>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-20">

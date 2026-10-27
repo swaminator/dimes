@@ -12,9 +12,14 @@ export function SiteHeader() {
           <Basketball className="size-8 transition-transform duration-500 group-hover:rotate-[360deg]" />
           <span className="arcade-italic text-chrome text-2xl">DIMES</span>
         </Link>
-        <Suspense>
-          <UserNav />
-        </Suspense>
+        <div className="flex items-center gap-4">
+          <Link href="/rules" className="font-pixel text-[0.625rem] text-muted-foreground hover:text-white max-sm:hidden">
+            RULES
+          </Link>
+          <Suspense>
+            <UserNav />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

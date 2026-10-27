@@ -122,3 +122,108 @@ export const ingestDays = pgTable("ingest_days", {
   error: text(),
   fetchedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
+
+// ── Cycles and the draft (RULEBOOK §2, §6, §8) ───────────────────────────
+
+/** One month of competition. The draft schedule and settlement progress live here. */
+export const cycles = pgTable(
+  "cycles",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    leagueId: uuid()
+      .notNull()
+      .references(() => leagues.id, { onDelete: "cascade" }),
+    number: integer().notNull(),
+    /** Draft budget for every team = the league buy-in when the cycle was created. */
+    budget: integer().notNull(),
+    /** The cycle's 4 category keys (lib/engine/categories.ts). */
+    categories: text().array().notNull(),
+    /** official | demo (a compressed schedule for testing and demos) */
+    scheduleKind: text().notNull(),
+    /** Pool revealed, scouting and claim orders open. */
+    revealAt: timestamp({ withTimezone: true }).notNull(),
+    tickerStartAt: timestamp({ withTimezone: true }).notNull(),
+    /** Prices reach $1; the scramble runs from here until lockAt. */
+    tickerEndAt: timestamp({ withTimezone: true }).notNull(),
+    lockAt: timestamp({ withTimezone: true }).notNull(),
+    /** Team ids, best tie-break priority first (RULEBOOK §6 fill rule 3). */
+    priority: uuid().array().notNull(),
+    /** Last price tick whose claim orders have been processed (-1 = none). */
+    settledThrough: integer().notNull().default(-1),
+    /** Set once empty slots have been auto-filled and rosters locked. */
+    lockedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.leagueId, t.number)],
+).enableRLS();
+
+export type Scouting = {
+  /** 0–100 per category: last week's percentile among players who played. */
+  grades: Record<string, number>;
+  /** Last week's raw stat values per category, keyed by stat key. */
+  stats: Record<string, Record<string, number | null>>;
+  lastWeek: { start: string; games: number; minutes: number; points: number };
+};
+
+/** The cycle's player pool, and who claimed each player at what price. */
+export const poolPlayers = pgTable(
+  "pool_players",
+  {
+    cycleId: uuid()
+      .notNull()
+      .references(() => cycles.id, { onDelete: "cascade" }),
+    playerId: integer()
+      .notNull()
+      .references(() => nbaPlayers.id),
+    /** star | rotation | bench */
+    tier: text().notNull(),
+    /** Projected value across the cycle's categories (higher is better). */
+    value: real().notNull(),
+    openPrice: integer().notNull(),
+    scouting: jsonb().$type<Scouting>().notNull(),
+    claimedByTeam: uuid().references(() => teams.id, { onDelete: "set null" }),
+    pricePaid: integer(),
+    claimedAt: timestamp({ withTimezone: true }),
+    /** order | buy_now | scramble | autofill */
+    claimMethod: text(),
+  },
+  (t) => [primaryKey({ columns: [t.cycleId, t.playerId] }), index().on(t.claimedByTeam)],
+).enableRLS();
+
+/** "I'll take this player at $X or less." One per team per player; editing replaces it. */
+export const claimOrders = pgTable(
+  "claim_orders",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    cycleId: uuid()
+      .notNull()
+      .references(() => cycles.id, { onDelete: "cascade" }),
+    teamId: uuid()
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    playerId: integer().notNull(),
+    maxPrice: integer().notNull(),
+    /** open | filled | lost (someone else got the player) | cancelled */
+    status: text().notNull().default("open"),
+    filledPrice: integer(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.cycleId, t.teamId, t.playerId), index().on(t.cycleId, t.status)],
+).enableRLS();
+
+/** Which teams have opened the draft ("entered the Ticker"), and when each was last on the page. */
+export const draftEntries = pgTable(
+  "draft_entries",
+  {
+    cycleId: uuid()
+      .notNull()
+      .references(() => cycles.id, { onDelete: "cascade" }),
+    teamId: uuid()
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    enteredAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.cycleId, t.teamId] })],
+).enableRLS();

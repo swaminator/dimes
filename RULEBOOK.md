@@ -15,7 +15,7 @@ All stats come from [NBA.com/stats](https://www.nba.com/stats).
 | **Ownership** | Exclusive: a player can be on only one team per cycle |
 | **Cycle length** | 4 weeks (Monday–Sunday) |
 | **Draft** | "The Ticker," a falling-price auction on the Sunday of week 4 |
-| **Buy-in** | Monthly, set by the commissioner. Paid to the commissioner directly; the app tracks who has paid (section 8) |
+| **Buy-in** | Monthly, set by the commissioner and paid to them directly, outside the app (section 8) |
 | **Budget** | Your draft budget equals the buy-in |
 | **Weekly scoring** | One category per week, with 7 stats. Win more stats than your opponent |
 | **Season** | 6 cycles, from the start of the season through mid-April |
@@ -32,7 +32,7 @@ All stats come from [NBA.com/stats](https://www.nba.com/stats).
 | **4** | **Final** (top 2 teams) and **Bounty Week** (the other 6 teams) |
 | **4: Thu–Sun** | Next cycle's pool is revealed and the Ticker runs on Sunday |
 
-New rosters lock Sunday 11pm, and the next cycle starts Monday.
+New rosters lock Sunday 2pm, and the next cycle starts Monday.
 
 **All-Star break:** the cycle pauses for the week of the All-Star break and resumes the following week.
 
@@ -130,7 +130,7 @@ Draft day is the **Sunday of week 4**. Every player starts at a high price, and 
   | Rotation | 24 |
   | Bench | 28 |
 
-- Tiers are based on each player's value across the cycle's 4 categories over the last 30 days. For the first draft, last season's stats are used.
+- Tiers and opening prices come from each player's **grades in the cycle's 4 categories last week**: their percentile among everyone who played, from 0 to 100. The same grades are shown on the draft board for scouting.
 - Players expected to miss the whole cycle are left out of the pool.
 - 40 players get drafted. The other 24 stay available for swaps.
 
@@ -139,17 +139,19 @@ Draft day is the **Sunday of week 4**. Every player starts at a high price, and 
 | When | What |
 |---|---|
 | **Thursday 9pm** | Pool and the cycle's 4 categories revealed. Scouting opens. **Claim orders can be placed** |
-| **Sunday 9am** | The Ticker starts: every price drops every 10 minutes |
-| **Sunday 7pm** | Every unclaimed player reaches $1 |
-| **Sunday 7–11pm** | Scramble: unclaimed players are $1 each, first come, first served |
-| **Sunday 11pm** | Empty roster slots are filled at random from unclaimed players at $1. Rosters lock |
+| **Sunday 9am** | The Ticker starts: every price drops once a minute |
+| **Sunday 10am** | Every unclaimed player reaches $1 |
+| **Sunday 10am–2pm** | Scramble: unclaimed players are $1 each, first come, first served |
+| **Sunday 2pm** | Empty roster slots are filled at random from unclaimed players at $1. Rosters lock |
 
 Reminders go out Saturday evening and Sunday morning.
+
+**The commissioner can change the schedule.** The times above are the default. When starting the draft, the commissioner can instead pick when the pool is revealed, when prices start falling, how long they take to reach $1 (10 minutes to 10 hours) and how long the scramble lasts. The schedule can be changed until prices start falling. Whatever the length, prices drop 60 times on the way to $1.
 
 ### Prices
 
 - Each player gets an **opening price** based on projected value. Top stars open at around 75% of the budget ($75 with a $100 buy-in).
-- Every player's price falls from their opening price to $1 between 9am and 7pm. The drop follows a curve: expensive players lose dollars quickly, and cheap players lose them slowly.
+- Every player's price falls from their opening price to $1 over the Ticker (9am to 10am on the default schedule). The drop follows a curve: expensive players lose dollars quickly, and cheap players lose them slowly.
 - Prices are always whole dollars.
 
 ### Claiming players
@@ -161,7 +163,7 @@ Reminders go out Saturday evening and Sunday morning.
 ### Fill rules
 
 1. **Budget reserve.** An order only fills if you can still afford $1 for each remaining empty slot afterward. If you can't, the order stays open and may fill at a lower price.
-2. **Several orders on one player in the same 10 minutes:** the highest order price wins.
+2. **Several orders on one player at the same price drop:** the highest order price wins.
 3. **Equal orders:** the team with the **worse regular-season record last cycle** wins. If records are equal, it's the team with fewer stats won. In the first cycle, ties are settled by a random priority order.
 4. **Several of your orders fill at once:** your highest-priced order is processed first, then the budget-reserve rule is checked for the next one.
 5. **Roster full:** once you have 5 players, your remaining orders are cancelled.
@@ -181,15 +183,14 @@ There is no injured list. Swaps handle injuries and slumps.
 
 ---
 
-## 8. Buy-in and dues
+## 8. Buy-in
 
 Each month (cycle) has a buy-in. It does two things: it goes into the league's pot, and it sets everyone's draft budget.
 
 ### Paying
 
 - The commissioner sets the **buy-in** (a whole-dollar amount, $20–$500) and a **payment link** (Venmo, PayPal or similar) when creating the league.
-- Every team owes the buy-in once per cycle. **You pay the commissioner directly.** The app never handles money; it only tracks who has paid.
-- The commissioner marks each team as paid in the app.
+- Every team owes the buy-in once per cycle. **You pay the commissioner directly.** The app never handles or tracks money; settling up is between the league's members.
 
 ### Draft budget
 
@@ -197,15 +198,10 @@ Each month (cycle) has a buy-in. It does two things: it goes into the league's p
 - Draft dollars are in-game money. Spending less doesn't refund anything, and the buy-in goes into the pot either way.
 - Every other in-game amount scales with the budget: opening prices, swap prices and the Bounty prize. The minimum price is always $1.
 
-### Unpaid teams
-
-- A team that hasn't been marked paid when the Ticker starts **can't claim players**.
-- If it's still unpaid when rosters lock, its empty slots are filled at random at $1, like any other empty slot, so the league keeps 8 teams. It still owes the buy-in, and the commissioner can remove it.
-
 ### The pot
 
 - **Pot** = buy-in × 8 teams, each cycle.
-- The **cycle champion gets 70%** and the **other finalist gets 30%**. The commissioner pays out; the app shows who is owed what.
+- The **cycle champion gets 70%** and the **other finalist gets 30%**. The commissioner pays out.
 
 ---
 
@@ -238,5 +234,4 @@ These are defaults chosen during design that haven't been explicitly confirmed:
 - [ ] Opening prices: top stars around 75% of the budget (section 6)
 - [ ] Buy-in range $20–$500, whole dollars; below $20, whole-dollar prices get too coarse (section 8)
 - [ ] Pot split: 70% champion, 30% other finalist (section 8)
-- [ ] Unpaid teams are auto-filled rather than sitting out (section 8)
 - [ ] Format name: "Format 1" is a placeholder

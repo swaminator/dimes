@@ -31,7 +31,7 @@ export function BuyInCard({
       <CardHeader>
         <CardTitle>Monthly buy-in</CardTitle>
         <CardDescription>
-          Pay {commissionerName} directly each month. Dimes only tracks who has paid.
+          Pay {commissionerName} directly each month. Dimes never handles money.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

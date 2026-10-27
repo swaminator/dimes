@@ -68,12 +68,7 @@ leagues          id, name, season ('2026-27'), commissioner_id, timezone, invite
                  buy_in (whole dollars, $20–$500 = draft budget), payment_info  ✅ built
 teams            id, league_id, user_id, name
 
-── Dues (the app never holds money; RULEBOOK §8) ───────
-dues             cycle_id, team_id, amount (= league buy_in at cycle start),
-                 paid_at, marked_by (commissioner), PK (cycle_id, team_id)
-                 → a team can claim players only once its row has paid_at
-payouts          cycle_id, team_id, amount (70% champion / 30% runner-up),
-                 paid_at — the commissioner marks payouts done
+── Money: none. The buy-in is paid outside the app; nothing is tracked (RULEBOOK §8).
 
 ── Calendar ────────────────────────────────────────────
 cycles           id, league_id, number (1–6), week1_start, status
@@ -214,7 +209,7 @@ The centerpiece and the hardest page to get right.
 | **1. Foundations** ✅ | App skeleton | Done October 27, 2026: Next.js 16 + local Supabase + Drizzle; email sign-in (link or 6-digit code); create a league, invite link, join up to 8 teams, rename your team |
 | **2. Ingest** ✅ | Real data flowing | Done October 27, 2026: `uv run ingest` rolls forward nightly, catches up missed days, re-pulls for corrections and late tracking data; 16 tests on real responses; launchd schedule script |
 | **3. Scoring** ✅ | First visible game | Done October 27, 2026: `lib/engine/` (8 categories, 3-game cap, Captain ×2, team-level rates, 150-minute minimum, forfeits, tiebreakers, pending tracking data), 20 Vitest tests; `/scrimmage` plays any two lineups on real stats. Real rosters arrive with the draft in Phase 4, so there's no hand-set roster table |
-| **4. The Ticker** | The draft | Pool generation, prices scaled to the buy-in, orders, settlement, live board, scramble and auto-fill; dues: the commissioner marks teams paid, and unpaid teams can't claim; a full simulated Sunday in dev |
+| **4. The Ticker** ✅ | The draft | Done October 27, 2026: cycles, pool (12/24/28 tiers priced from last week's category grades, scaled to the buy-in), claim orders, Buy now, settlement replaying price ticks under a per-draft lock, scramble, auto-fill at lock, scouting grades and per-category stats on the board, official and quick-demo schedules. Board refreshes by polling every 4 seconds; Supabase Realtime is still to do |
 | **5. Cycle loop** | Full game | `advance()` runs the whole cycle: reveals, Swiss pairing, final, Bounty Week, Captain, swaps, stat-correction window, wallet ledger, pot payouts owed after the final |
 | **6. Polish** | Ready for friends | Email reminders, player cards, season standings, a dry run of one cycle on time-travel |
 

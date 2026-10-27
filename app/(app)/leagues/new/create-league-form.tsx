@@ -65,7 +65,7 @@ export function CreateLeagueForm() {
           autoComplete="off"
         />
         <p className="text-sm text-muted-foreground">
-          Players pay you directly. Dimes only tracks who has paid.
+          Players pay you directly. Dimes never handles money.
         </p>
       </div>
 

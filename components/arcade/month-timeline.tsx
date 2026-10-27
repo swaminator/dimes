@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 // One cycle from RULEBOOK.md §2: draft, three Swiss weeks, then the final.
 const STAGES = [
-  { label: "SUN", title: "Draft day", body: "New player pool. Prices fall all day. Grab your five." },
+  { label: "SUN", title: "Draft day", body: "New player pool. Prices fall for an hour. Grab your five." },
   { label: "WK 1", title: "Tip-off", body: "Head-to-head against a random rival." },
   { label: "WK 2", title: "Matchup", body: "Play a team with the same record as you." },
   { label: "WK 3", title: "Semis", body: "Unbeatens collide. The top two reach the final." },

@@ -61,23 +61,30 @@ export function countGames(weekGames: GameLine[], lineup: Lineup): CountedGame[]
   return counted;
 }
 
-/** A team's 7 stat values for a category. */
-export function teamLine(counted: CountedGame[], category: CategoryDef): TeamLine {
+/**
+ * A team's 7 stat values for a category. `minRateMinutes` defaults to the
+ * rulebook's 150; scouting a single player passes 0.
+ */
+export function teamLine(
+  counted: CountedGame[],
+  category: CategoryDef,
+  { minRateMinutes = MIN_RATE_MINUTES }: { minRateMinutes?: number } = {},
+): TeamLine {
   const minutes = sum(counted, (g) => g.minutes);
   const points = sum(counted, (g) => g.stats.pts ?? 0);
   const stats: Record<string, StatResult> = {};
   for (const stat of category.stats) {
-    stats[stat.key] = statValue(counted, stat, minutes);
+    stats[stat.key] = statValue(counted, stat, minutes, minRateMinutes);
   }
   return { games: counted, minutes, points, stats };
 }
 
-function statValue(counted: CountedGame[], stat: StatDef, minutes: number): StatResult {
+function statValue(counted: CountedGame[], stat: StatDef, minutes: number, minRateMinutes: number): StatResult {
   const fields = fieldsOf(stat.formula);
   if (counted.some((g) => fields.some((f) => f !== "min" && g.stats[f] == null))) {
     return { status: "pending", value: null };
   }
-  if (isRateStat(stat) && minutes < MIN_RATE_MINUTES) {
+  if (isRateStat(stat) && (minutes < minRateMinutes || minutes === 0)) {
     return { status: "forfeit", value: null, reason: "min_minutes" };
   }
   return compute(counted, stat.formula, minutes);

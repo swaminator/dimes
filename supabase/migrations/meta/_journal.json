@@ -29,6 +29,27 @@
       "when": 1793127017411,
       "tag": "20261027185017_ingest_partial_days",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793130720959,
+      "tag": "20261027195200_draft",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793133043984,
+      "tag": "20261027203043_draft_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793133361642,
+      "tag": "20261027203601_drop_dues",
+      "breakpoints": true
     }
   ]
 }
